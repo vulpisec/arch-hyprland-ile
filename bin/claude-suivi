@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Avancement d'un long travail, affiché dans la barre.
+claude-suivi "Rendu" 74 140 "fin vers 3 h 40" [HH:MM]   première mesure ou mise à jour (heure de la mesure, sinon maintenant)
+claude-suivi fini ["texte"]    annonce la fin       claude-suivi retirer    enlève la carte"""
+import json, os, subprocess, sys, time
+F = os.path.expanduser("~/.local/state/ile/suivi.json"); a = sys.argv[1:]
+def lit():
+    try: return json.load(open(F))
+    except Exception: return {}
+def ecrit(d): open(F, "w").write(json.dumps(d, ensure_ascii=False))
+def dire(t, d): subprocess.run(["notify-send", "-a", "Claude", t, d])
+v = lit()
+if a[:1] == ["retirer"]: ecrit({})
+elif a[:1] == ["fini"]:
+    if v: v.update(fait=v["total"], fin=a[1] if len(a) > 1 else "terminé", heure=time.time(), fini=True, ferme=False); ecrit(v); dire(v["titre"] + " : terminé", v["fin"])
+elif len(a) in (4, 5):
+    t, n, m = a[0], int(a[1]), int(a[2]); assert 0 <= n <= m and m > 0
+    h = time.time()
+    if len(a) == 5:
+        j = time.localtime(); hh, mm = map(int, a[4].split(":")); h = time.mktime((j.tm_year, j.tm_mon, j.tm_mday, hh, mm, 0, 0, 0, -1)); h -= 86400 if h > time.time() + 60 else 0
+    neuf = v.get("titre") != t or v.get("fini")
+    ecrit(dict(titre=t, fait=n, total=m, fin=a[3], heure=h, fini=False, ferme=False if neuf else v.get("ferme", False)))
+    if neuf: dire(t, f"{n} images sur {m} ({n * 100 // m} %), {a[3]}")
+else: sys.exit(__doc__)

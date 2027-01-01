@@ -1,0 +1,12 @@
+#!/bin/sh
+# Lance une application avec un affichage net sur l'écran agrandi (1,5). net-appli <programme> [options]
+# Wayland quand l'appli le gère ; sinon X11 à la taille de l'écran actif (force_zero_scaling dans hyprland.lua).
+e=$(hyprctl monitors 2>/dev/null | awk '/^[[:space:]]*scale:/{s=$2} /focused: yes/{print s; exit}'); e=${e:-1}
+p=$1; shift
+case "${p##*/}" in
+  discord|whatsapp-linux-desktop) exec "$p" --ozone-platform=wayland "$@";;
+  onlyoffice-desktopeditors) exec "$p" --force-scale="$e" "$@";;
+  steam) exec "$p" "$@";;   # taille à régler dans Steam (curseur de ses paramètres)
+  PrusaSlicer.AppImage) GDK_DPI_SCALE=$e exec "$p" "$@";;
+  *) QT_SCALE_FACTOR=$e exec "$p" "$@";;
+esac

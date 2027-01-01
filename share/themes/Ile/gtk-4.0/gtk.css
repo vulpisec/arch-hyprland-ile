@@ -1,0 +1,54 @@
+/* Thème « Ile » pour GTK 4 (pavucontrol) */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+@import url("accent.css");
+@define-color ile_fond #11171d;
+@define-color ile_carte #1a222b;
+@define-color ile_survol #25303b;
+@define-color ile_trait #2a3541;
+@define-color ile_texte #e4ebf1;
+@define-color ile_doux #8c9bab;
+@define-color theme_bg_color @ile_fond;
+@define-color theme_base_color @ile_fond;
+@define-color theme_fg_color @ile_texte;
+@define-color theme_text_color @ile_texte;
+@define-color theme_selected_bg_color @ile_accent;
+@define-color theme_selected_fg_color @ile_fond;
+window, window.background, .view, scrolledwindow, viewport, list, listview { background-color: @ile_fond; color: @ile_texte; }
+headerbar { background: @ile_fond; border: none; box-shadow: none; color: @ile_texte; }
+notebook, notebook > stack, notebook > header { background: @ile_fond; border: none; box-shadow: none; }
+notebook > header { padding: 4px 6px; border-bottom: 1px solid @ile_trait; }
+notebook > header > tabs > tab { background: transparent; color: @ile_doux; border: none; border-radius: 11px; margin: 3px 2px; padding: 5px 12px; box-shadow: none; }
+notebook > header > tabs > tab:hover { background: @ile_survol; box-shadow: none; }
+notebook > header > tabs > tab:checked { background: alpha(@ile_accent, .22); color: @ile_accent; box-shadow: none; }
+button { background: @ile_carte; color: @ile_texte; border: 1px solid transparent; border-radius: 11px; box-shadow: none; text-shadow: none; }
+button:hover { background: @ile_survol; }
+button:checked { background: alpha(@ile_accent, .22); color: @ile_accent; }
+button:disabled { color: #526273; background: transparent; }
+entry, spinbutton { background: #0d1217; border: 1px solid #2b3743; border-radius: 11px; box-shadow: none; }
+entry:focus-within, spinbutton:focus-within { border-color: @ile_accent; outline: none; }
+selection { background-color: @ile_accent; color: @ile_fond; }
+popover > contents, popover.menu > contents { background: @ile_carte; color: @ile_texte; border: 1px solid #2b3743; border-radius: 12px; box-shadow: none; }
+popover listview, popover listview > row { background: transparent; border-radius: 8px; }
+popover listview > row:hover, popover listview > row:selected { background: alpha(@ile_accent, .25); color: @ile_texte; }
+separator { background: @ile_trait; }
+scale > trough { background: #2b3743; border: none; border-radius: 4px; box-shadow: none; }
+scale > trough > highlight { background: @ile_accent; border: none; border-radius: 4px; }
+scale > trough > slider { background: @ile_texte; border: none; box-shadow: none; }
+levelbar > trough, progressbar > trough { background: #2b3743; border: none; border-radius: 4px; }
+levelbar > trough > block.filled, progressbar > trough > progress { background: @ile_accent; border: none; border-radius: 4px; }
+check, radio { background: #0d1217; border: 1px solid #3a4856; box-shadow: none; }
+check:checked, radio:checked { background: @ile_accent; border-color: @ile_accent; color: @ile_fond; }
+switch { background: #2b3743; border: none; } switch:checked { background: @ile_accent; } switch > slider { background: @ile_texte; border: none; }
+scrollbar { background: transparent; border: none; } scrollbar > range > trough > slider { background: #3a4856; }
+frame { border-color: @ile_trait; border-radius: 11px; }
+tooltip { background: @ile_carte; border-radius: 9px; }
+notebook > header.top > tabs > tab:checked, notebook > header.top > tabs > tab:hover, notebook > header.top > tabs > tab { box-shadow: none; }
+window > box, window box.horizontal { background-color: @ile_fond; }
+popover box.horizontal { background-color: transparent; }
+scale.horizontal.marks-after:not(.marks-before) > trough > slider, scale.horizontal.marks-after:not(.marks-before) > trough > slider:hover, scale.horizontal.marks-after:not(.marks-before) > trough > slider:active, scale.horizontal.marks-after:not(.marks-before) > trough > slider:disabled { background-image: none; background-color: @ile_texte; border-radius: 9px; min-width: 16px; min-height: 16px; margin: -7px; }
+scale.horizontal > trough { min-height: 4px; }
+dropdown > button, combobox button { background: @ile_carte; }
+notebook > stack:not(:only-child) { background-color: @ile_fond; }
+button box.horizontal, button > box { background-color: transparent; }
+button:backdrop, dropdown > button:backdrop, combobox button:backdrop { background: @ile_carte; color: @ile_texte; }
+button:checked:backdrop { background: alpha(@ile_accent, .22); color: @ile_accent; }

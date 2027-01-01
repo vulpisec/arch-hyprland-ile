@@ -1,0 +1,7 @@
+#!/bin/sh
+i=0
+while [ $i -lt 60 ]; do
+  if pgrep -f '^/usr/bin/sddm-greeter|^/usr/bin/start-hyprland' >/dev/null; then exec grub-editenv /boot/grub/grubenv set demarrage_ok=1; fi
+  i=$((i+1)); sleep 1
+done
+echo "ni écran de connexion ni bureau : le menu s'affichera au prochain démarrage"; exit 1

@@ -1,0 +1,36 @@
+/* Firefox assorti à la barre. SelectedItem vient du thème GTK « Ile » : la couleur suit la barre sans redémarrer Firefox. */
+@namespace html "http://www.w3.org/1999/xhtml";
+:root, :host, panel, menupopup, tooltip, dialog {
+  --ile-fond: #11171d; --ile-carte: #1a222b; --ile-survol: #25303b; --ile-trait: #2a3541; --ile-texte: #e4ebf1; --ile-doux: #8c9bab; --ile-accent: SelectedItem;
+}
+:root {
+  color-scheme: dark !important;
+  --color-accent-primary: SelectedItem !important; --color-accent-primary-hover: color-mix(in srgb, SelectedItem 85%, white) !important; --color-accent-primary-active: color-mix(in srgb, SelectedItem 75%, white) !important;
+  --focus-outline-color: SelectedItem !important; --link-color: SelectedItem !important; --link-color-hover: color-mix(in srgb, SelectedItem 80%, white) !important;
+  --lwt-accent-color: var(--ile-fond) !important; --lwt-accent-color-inactive: var(--ile-fond) !important; --lwt-text-color: var(--ile-texte) !important;
+  --lwt-header-image: none !important; --lwt-additional-images: none !important;
+  --toolbox-background-color: var(--ile-fond) !important; --toolbox-background-color-inactive: var(--ile-fond) !important; --toolbox-text-color: var(--ile-texte) !important; --toolbox-text-color-inactive: #a6a8ad !important;
+  --toolbar-background-color: var(--ile-fond) !important; --toolbar-bgcolor: var(--ile-fond) !important; --toolbar-text-color: var(--ile-texte) !important; --toolbar-color: var(--ile-texte) !important;
+  --toolbarbutton-icon-fill: var(--ile-texte) !important; --toolbarbutton-border-radius: 11px !important; --toolbarbutton-icon-fill-attention: SelectedItem !important;
+  --toolbarbutton-background-color-hover: var(--ile-survol) !important; --toolbarbutton-hover-background: var(--ile-survol) !important; --toolbarbutton-background-color-active: #2b3743 !important; --toolbarbutton-active-background: #2b3743 !important;
+  --chrome-content-separator-color: var(--ile-trait) !important; --tabs-navbar-separator-color: transparent !important; --tabs-navbar-separator-style: none !important;
+  --tab-border-radius: 11px !important; --tab-background-color-hover: var(--ile-carte) !important; --tab-background-color-selected: color-mix(in srgb, SelectedItem 22%, #11171d) !important; --tab-selected-bgcolor: color-mix(in srgb, SelectedItem 22%, #11171d) !important;
+  --tab-text-color-selected: SelectedItem !important; --tab-selected-textcolor: SelectedItem !important; --tab-loading-fill: SelectedItem !important; --tab-icon-fill-loading: SelectedItem !important;
+  --urlbar-background-color: var(--ile-carte) !important; --urlbar-background-color-focus: #0d1217 !important; --urlbar-border-radius: 16px !important;
+  --toolbar-field-background-color: var(--ile-carte) !important; --toolbar-field-color: var(--ile-texte) !important; --toolbar-field-focus-background-color: #0d1217 !important; --toolbar-field-focus-color: var(--ile-texte) !important; --toolbar-field-focus-border-color: SelectedItem !important; --toolbar-field-border-color: transparent !important;
+  --urlbarview-background-color-hover: var(--ile-survol) !important; --urlbarview-background-color-selected: color-mix(in srgb, SelectedItem 24%, #11171d) !important; --urlbarview-text-color-selected: var(--ile-texte) !important; --urlbarview-text-color-action: SelectedItem !important; --urlbarview-separator-color: var(--ile-trait) !important; --urlbarview-border-radius: 11px !important;
+  --sidebar-background-color: #0d1217 !important; --sidebar-text-color: var(--ile-texte) !important; --sidebar-border-color: var(--ile-trait) !important;
+}
+:root, panel, menupopup {
+  --panel-background-color: #0d1217 !important; --panel-background: #0d1217 !important; --panel-text-color: var(--ile-texte) !important; --panel-color: var(--ile-texte) !important; --panel-border-color: #2b3743 !important; --panel-separator-color: var(--ile-trait) !important; --panel-border-radius: 16px !important;
+  --arrowpanel-background: #0d1217 !important; --arrowpanel-color: var(--ile-texte) !important; --arrowpanel-border-color: #2b3743 !important; --panel-item-hover-bgcolor: var(--ile-survol) !important; --panel-item-background-color-hover: var(--ile-survol) !important;
+}
+#navigator-toolbox, #TabsToolbar, #nav-bar, #PersonalToolbar, #toolbar-menubar { background-image: none !important; background-color: var(--ile-fond) !important; color: var(--ile-texte) !important; border: none !important; box-shadow: none !important; }
+body, #browser { background-image: none !important; background-color: var(--ile-fond) !important; }
+.tabbrowser-tab[selected] .tab-label, .tabbrowser-tab[multiselected] .tab-label { color: SelectedItem !important; font-weight: 600 !important; }
+.tab-background { box-shadow: none !important; outline: none !important; background-image: none !important; }
+.urlbar-background, .searchbar-textbox { border: 1px solid transparent !important; outline: none !important; box-shadow: none !important; }
+#urlbar:is([focused], [open]) > .urlbar-background { border-color: SelectedItem !important; }
+menupopup { --menu-background-color: #0d1217 !important; --menu-color: var(--ile-texte) !important; --menu-border-color: #2b3743 !important; --menuitem-hover-background-color: color-mix(in srgb, SelectedItem 24%, #0d1217) !important; --menuitem-hover-color: var(--ile-texte) !important; }
+#statuspanel-label { background: #0d1217 !important; color: var(--ile-texte) !important; border: 1px solid #2b3743 !important; border-radius: 9px !important; }
+.urlbar-input-container, #urlbar:is([focused], [open]) .urlbar-input-container { outline-color: transparent !important; border-color: transparent !important; box-shadow: none !important; }

@@ -1,0 +1,118 @@
+/* Thème « Ile » : Adwaita sombre, accordé à la barre. Utilisé par Nemo seulement (GTK_THEME=Ile). */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@import url("accent.css");
+
+@define-color ile_fond #11171d;
+@define-color ile_carte #1a222b;
+@define-color ile_survol #25303b;
+@define-color ile_trait #2a3541;
+@define-color ile_texte #e4ebf1;
+@define-color ile_doux #8c9bab;
+@define-color theme_bg_color @ile_fond;
+@define-color theme_base_color @ile_fond;
+@define-color theme_fg_color @ile_texte;
+@define-color theme_text_color @ile_texte;
+@define-color theme_selected_bg_color @ile_accent;
+@define-color theme_selected_fg_color @ile_fond;
+
+* { outline-color: alpha(@ile_accent, .6); -gtk-outline-radius: 9px; }
+window, dialog, .background { background-color: @ile_fond; color: @ile_texte; }
+.view, iconview, treeview.view, textview text { background-color: @ile_fond; color: @ile_texte; }
+separator, paned > separator { background-color: @ile_trait; background-image: none; min-width: 1px; min-height: 1px; }
+
+/* Barres */
+menubar, toolbar, .primary-toolbar, headerbar, .titlebar, statusbar, .nemo-window .toolbar, .nemo-window-pane widget.toolbar {
+  background: @ile_fond; border: none; box-shadow: none; color: @ile_texte; }
+.primary-toolbar, toolbar.primary-toolbar { padding: 6px 8px; border-bottom: 1px solid @ile_trait; }
+menubar > menuitem { padding: 5px 10px; border-radius: 9px; }
+menubar > menuitem:hover { background: @ile_survol; box-shadow: none; color: @ile_texte; }
+
+/* Boutons */
+button { background: @ile_carte; color: @ile_texte; border: 1px solid transparent; border-radius: 11px; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; transition: background 120ms; }
+button:hover { background: @ile_survol; }
+button:active { background: #2b3743; }
+button:disabled { background: transparent; color: #526273; }
+button.flat, toolbar button, .toolbar button, button.sidebar-button { background: transparent; border-color: transparent; }
+button.flat:hover, toolbar button:hover, .toolbar button:hover { background: @ile_survol; }
+button:checked, toolbar button:checked, .toolbar button:checked, .linked > button:checked { background: @ile_texte; color: @ile_fond; }
+button.suggested-action { background: @ile_accent; color: @ile_fond; }
+button.destructive-action { background: #5a2329; color: #ffb3b3; }
+.linked > button, .path-bar button, .linked:not(.vertical) > button { border-radius: 11px; margin: 0 1px; border: none; }
+.path-bar button { background: @ile_carte; padding: 4px 12px; font-weight: 500; }
+.path-bar button:hover { background: @ile_survol; }
+.path-bar button:checked { background: alpha(@ile_accent, .22); color: @ile_accent; }
+
+/* Champs */
+entry, spinbutton { background: #0d1217; color: @ile_texte; border: 1px solid #2b3743; border-radius: 11px; box-shadow: none; }
+entry:focus, spinbutton:focus { border-color: @ile_accent; box-shadow: none; }
+entry selection, selection { background-color: @ile_accent; color: @ile_fond; }
+
+/* Panneau de gauche */
+.sidebar, .nemo-places-sidebar, .places-treeview, .sidebar .view, .nemo-window .sidebar { background-color: #0d1217; border: none; }
+.places-treeview { padding: 4px; -NemoPlacesTreeView-disk-full-bg-color: #2b3743; -NemoPlacesTreeView-disk-full-fg-color: @ile_accent; -NemoPlacesTreeView-disk-full-bar-width: 3px; -NemoPlacesTreeView-disk-full-bar-radius: 2px; -NemoPlacesTreeView-disk-full-bottom-padding: 1px; }
+.places-treeview.view:hover { background-color: @ile_survol; }
+.sidebar .view:selected, .places-treeview.view:selected { background-color: alpha(@ile_accent, .22); color: @ile_accent; }
+
+/* Fichiers */
+.nemo-window .view:selected, iconview:selected, treeview.view:selected { background-color: alpha(@ile_accent, .28); color: @ile_texte; }
+treeview.view:hover { background-color: @ile_carte; }
+.nemo-canvas-item { border-radius: 10px; }
+.nemo-inactive-pane .view { background-color: #0e0f11; }
+treeview.view header button { background: @ile_fond; color: @ile_doux; border: none; border-bottom: 1px solid @ile_trait; border-radius: 0; font-weight: 500; }
+treeview.view header button:hover { color: @ile_texte; background: @ile_carte; }
+rubberband, .rubberband { background-color: alpha(@ile_accent, .18); border: 1px solid @ile_accent; }
+
+/* Onglets */
+notebook, notebook > stack, notebook > header { background: @ile_fond; border: none; box-shadow: none; }
+notebook > header > tabs > tab { background: transparent; color: @ile_doux; border: none; border-radius: 11px; margin: 4px 2px; padding: 4px 12px; box-shadow: none; }
+notebook > header > tabs > tab:checked { background: @ile_carte; color: @ile_texte; box-shadow: none; }
+notebook > header > tabs > tab:hover { background: @ile_survol; }
+
+/* Menus */
+menu, .menu, .context-menu, popover.background { background-color: @ile_carte; color: @ile_texte; border: 1px solid #2b3743; border-radius: 12px; padding: 5px; box-shadow: none; }
+menu menuitem, .menu menuitem, .context-menu menuitem { border-radius: 8px; padding: 6px 10px; min-height: 18px; }
+menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover { background-color: alpha(@ile_accent, .25); color: @ile_texte; }
+menu separator { background-color: #2b3743; margin: 4px 6px; }
+tooltip, tooltip.background { background-color: @ile_carte; border: 1px solid #2b3743; border-radius: 9px; color: @ile_texte; }
+
+/* Divers */
+scrollbar { background: transparent; border: none; }
+scrollbar slider { background: #3a4856; border-radius: 6px; min-width: 5px; min-height: 30px; border: 2px solid transparent; }
+scrollbar slider:hover { background: @ile_doux; }
+check, radio { background: #0d1217; border: 1px solid #3a4856; box-shadow: none; }
+check:checked, radio:checked { background: @ile_accent; border-color: @ile_accent; color: @ile_fond; }
+switch { background: #2b3743; border: none; border-radius: 12px; } switch:checked { background: @ile_accent; } switch slider { background: @ile_texte; border: none; border-radius: 12px; }
+scale trough, progressbar trough, levelbar trough { background: #2b3743; border: none; border-radius: 4px; box-shadow: none; }
+scale highlight, progressbar progress, levelbar block.filled { background: @ile_accent; border: none; border-radius: 4px; }
+scale slider { background: @ile_texte; border: none; box-shadow: none; }
+statusbar, .nemo-window statusbar { color: @ile_doux; border-top: 1px solid @ile_trait; }
+infobar, infobar > revealer > box { background: @ile_carte; border: none; }
+frame > border { border-color: @ile_trait; }
+scale.horizontal trough { min-height: 4px; min-width: 60px; } scale trough { background-color: #3a4856; } scale slider { min-width: 14px; min-height: 14px; margin: -5px; }
+.nemo-window statusbar, statusbar { border-top: none; }
+.nemo-window .sidebar button:checked, .nemo-window statusbar button:checked { background: alpha(@ile_accent, .22); color: @ile_accent; }
+/* Fenêtre inactive : mêmes fonds, texte à peine atténué */
+window:backdrop, dialog:backdrop, .background:backdrop, .view:backdrop, iconview:backdrop, treeview.view:backdrop, textview text:backdrop, notebook:backdrop, notebook > stack:backdrop, notebook > header:backdrop, toolbar:backdrop, .toolbar:backdrop, statusbar:backdrop { background-color: @ile_fond; background-image: none; }
+.sidebar:backdrop, .nemo-places-sidebar:backdrop, .places-treeview:backdrop, .sidebar .view:backdrop { background-color: #0d1217; }
+.view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop { background-color: alpha(@ile_accent, .2); color: @ile_texte; }
+button:backdrop { background-image: none; border-color: transparent; }
+button:checked:backdrop { background: #3a4856; color: @ile_texte; }
+treeview.view header button:backdrop { background: @ile_fond; border-color: @ile_trait; }
+/* Réseau et Bluetooth */
+.view:selected:focus, treeview.view:selected:focus, iconview:selected:focus { background-color: alpha(@ile_accent, .28); color: @ile_texte; }
+.inline-toolbar, .inline-toolbar:backdrop { background: @ile_fond; border: none; border-top: 1px solid @ile_trait; padding: 6px; }
+.inline-toolbar toolbutton > button, .inline-toolbar toolbutton > button:hover, .inline-toolbar toolbutton > button:active, .inline-toolbar toolbutton > button:disabled, .inline-toolbar toolbutton > button:backdrop { background-image: none; background-color: @ile_carte; border: none; border-radius: 11px; margin: 0 2px; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+.inline-toolbar toolbutton > button:hover { background-color: @ile_survol; }
+.inline-toolbar toolbutton > button:disabled { background-color: transparent; }
+scrolledwindow, .frame { border-color: @ile_trait; }
+notebook > stack:not(:only-child), notebook > stack:not(:only-child):backdrop { background-color: @ile_fond; }
+notebook > header.top > tabs > tab, notebook > header.top > tabs > tab:hover, notebook > header.top > tabs > tab:checked, notebook > header.top > tabs > tab:backdrop, notebook > header.left > tabs > tab:checked, notebook > header.left > tabs > tab:hover { box-shadow: none; }
+notebook > header.top > tabs > tab:checked, notebook > header.left > tabs > tab:checked { background: alpha(@ile_accent, .22); color: @ile_accent; }
+button:link, button:link > label, *:link, label link { color: @ile_accent; }
+entry:backdrop, spinbutton:backdrop, spinbutton entry:backdrop { background-color: #0d1217; background-image: none; border-color: #2b3743; color: @ile_texte; }
+button:backdrop { background-color: @ile_carte; color: @ile_texte; }
+button.flat:backdrop, toolbar button:backdrop, .toolbar button:backdrop, button:disabled:backdrop { background-color: transparent; }
+menubar:backdrop { background-color: @ile_fond; }
+check:backdrop, radio:backdrop { background-image: none; background-color: #0d1217; border-color: #3a4856; }
+check:checked, radio:checked, check:checked:backdrop, radio:checked:backdrop { background-image: none; background-color: @ile_accent; border-color: @ile_accent; color: @ile_fond; }
+scale highlight:backdrop, progressbar progress:backdrop { background-color: @ile_accent; } scale slider:backdrop { background-color: @ile_texte; }

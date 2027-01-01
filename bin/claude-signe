@@ -1,0 +1,7 @@
+#!/bin/sh
+# Le petit Claude fait signe : claude-signe <id du fil> "ce dont j'ai besoin"   |   claude-signe <id du fil> fini
+# Ne fait qu'afficher et ouvrir le fil. Ne répond jamais à la place de l'utilisateur.
+d="$HOME/.local/state/ile/signes"; mkdir -p "$d"
+case "$1" in cmsg_*[!A-Za-z0-9_]*|"") echo "usage : claude-signe <cmsg_...> <texte|fini>" >&2; exit 1;; cmsg_*) ;; *) echo "identifiant de fil attendu" >&2; exit 1;; esac
+[ "$2" = fini ] && { rm -f "$d/$1.txt"; exit 0; }
+[ -n "$2" ] && printf '%s\n' "$2" > "$d/.$1.tmp" && mv "$d/.$1.tmp" "$d/$1.txt"

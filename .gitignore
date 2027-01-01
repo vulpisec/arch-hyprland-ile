@@ -1,0 +1,14 @@
+# Produits par les scripts
+/demarrage/plymouth/
+/demarrage/*.log
+/share/ile/fond-src/*.c
+!/share/ile/fond-src/ile-fond.c
+/share/ile/fond-src/*.h
+__pycache__/
+*.mp4
+*.ilf
+# Jamais dans un dépôt
+*.key
+*.pem
+.env
+wg*.conf

@@ -1,0 +1,9 @@
+/* Pages internes de Firefox (nouvel onglet, réglages, modules) : même fond et même couleur que la barre. Les sites ne changent pas. */
+@-moz-document url-prefix("about:") {
+  :root { color-scheme: dark !important;
+    --color-accent-primary: SelectedItem !important; --color-accent-primary-hover: color-mix(in srgb, SelectedItem 85%, white) !important; --color-accent-primary-active: color-mix(in srgb, SelectedItem 75%, white) !important;
+    --newtab-background-color: #11171d !important; --newtab-background-color-secondary: #1a222b !important; --newtab-text-primary-color: #e4ebf1 !important; --newtab-primary-action-background: SelectedItem !important;
+    --background-color-canvas: #11171d !important; --background-color-box: #1a222b !important; --in-content-page-background: #11171d !important; --in-content-page-color: #e4ebf1 !important; --in-content-box-background: #1a222b !important; --in-content-primary-button-background: SelectedItem !important; --in-content-accent-color: SelectedItem !important;
+    --link-color: SelectedItem !important; --focus-outline-color: SelectedItem !important; }
+}
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing"), url("about:blank") { html, body { background-color: #11171d !important; } }

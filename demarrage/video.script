@@ -1,0 +1,50 @@
+// Vidéo de démarrage : une image à chaque mise à jour (60 par seconde, comme l'écran). La dernière reste jusqu'à l'écran de connexion.
+Window.SetBackgroundTopColor(0, 0, 0); Window.SetBackgroundBottomColor(0, 0, 0);
+L = Window.GetWidth(); H = Window.GetHeight(); X0 = Window.GetX(); Y0 = Window.GetY(); cx = X0 + L / 2;
+mode = Plymouth.GetMode(); NB = @N@; arret = 0;
+if (mode == "shutdown" || mode == "reboot") arret = 1;
+
+fun borne(v) { if (v < 0) return 0; if (v > 1) return 1; return v; }
+fun pose(im) {
+  if (im.GetWidth() != L || im.GetHeight() != H) {
+    k = L / im.GetWidth(); if (H / im.GetHeight() > k) k = H / im.GetHeight();
+    im = im.Scale(Math.Int(im.GetWidth() * k + 0.5), Math.Int(im.GetHeight() * k + 0.5)); }
+  decor.SetImage(im); decor.SetPosition(cx - im.GetWidth() / 2, Y0 + H / 2 - im.GetHeight() / 2, 0);
+}
+decor = Sprite(); decor.SetOpacity(0);
+if (arret) pose(Image("fin.png")); else pose(Image("f0.png"));
+if (mode == "shutdown") ib = Image("bientot.png"); else ib = Image("reviens.png");
+jy = Y0 + H * 0.92; mot = Sprite(ib); mot.SetPosition(cx - ib.GetWidth() / 2, jy - ib.GetHeight() - 4, 16); mot.SetOpacity(0);
+t = 0; f = 0; voile = 0; prete = 0; suivante = 0; temps = 0; debut = 0;
+if (!arret) decor.SetOpacity(1);
+
+// Heure réelle, pour rattraper un retard en sautant des images au lieu de ralentir
+fun horloge(duree, avancement) { global.temps = duree; }
+Plymouth.SetBootProgressFunction(horloge);
+
+// Images non compressées (BMP) : trois fois moins de calcul que les PNG. Elles sont sur le disque : l'animation part dès qu'il est monté.
+fun charge(n) {
+  im = Image("../../demarrage-suite/f" + n + ".bmp");
+  if (im) { global.suivante = im; global.prete = n; }
+}
+fun image_suivante() {
+  global.t++;
+  if (arret) { o = borne(t / 14); if (o != voile) { decor.SetOpacity(o); mot.SetOpacity(o); global.voile = o; } return; }
+  if (f >= NB - 1) return;
+  n = f + 1;
+  if (debut > 0) { voulue = Math.Int((temps - debut) * 60); if (voulue > n + 8) n = voulue; else if (voulue > n + 2) n = n + 1; }   // petit retard : une seule image sautée, invisible
+  if (n > NB - 1) n = NB - 1;
+  charge(n);
+  if (prete > f) { if (debut == 0) global.debut = temps; pose(suivante); global.f = prete; }
+}
+Plymouth.SetRefreshRate(61);   // Plymouth arrondit à la milliseconde : cette valeur donne 60 images par seconde réelles
+Plymouth.SetRefreshFunction(image_suivante);
+
+// Messages du système (vérification du disque, etc.)
+msg = Sprite();
+fun message(texte) { i = Image.Text(texte, 1, 0.96, 0.88); msg.SetImage(i); msg.SetPosition(cx - i.GetWidth() / 2, jy + 26, 20); }
+Plymouth.SetMessageFunction(message);
+fun secret(question, points) { s = question + "  "; for (i = 0; i < points; i++) s = s + "*"; message(s); }
+Plymouth.SetDisplayPasswordFunction(secret);
+fun normal() { message(" "); }
+Plymouth.SetDisplayNormalFunction(normal);

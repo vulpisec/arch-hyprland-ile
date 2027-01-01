@@ -1,0 +1,137 @@
+#!/bin/bash
+# Interface « île » : ile on | off | couleur on/off | fond <fichier> | fond-restaure | lumiere +5|-5 | appel <page>
+O=$HOME/.local/opt/ile/usr
+E=$HOME/.local/state/ile; mkdir -p "$E"
+# Paquet officiel s'il est installé, sinon copie locale (liée à Qt 6.11)
+if [ -x /usr/bin/quickshell ]; then qs(){ PATH=$PATH:$O/bin MALLOC_CONF=narenas:1,dirty_decay_ms:500,muzzy_decay_ms:0 QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= /usr/bin/quickshell -c ile "$@"; }
+else qs(){ QML2_IMPORT_PATH=$O/lib/qt6/qml PATH=$O/bin:$PATH LD_LIBRARY_PATH=$O/lib "$O/bin/quickshell" -c ile "$@"; }; fi
+SOCK=$XDG_RUNTIME_DIR/ile-fond.sock
+arrete_fond(){ pkill -x 'mpvpaper|ile-fond'; pkill -CONT -x mpvpaper; rm -f "$SOCK"; }
+mpv_ipc(){ [ -S "$SOCK" ] && python3 -I -c '
+import socket,sys,json
+s=socket.socket(socket.AF_UNIX); s.settimeout(1); s.connect(sys.argv[1])
+s.sendall((json.dumps({"command":[{"oui":True,"non":False}.get(x,x) for x in sys.argv[2:]]})+"\n").encode()); s.recv(200)' "$SOCK" "$@"; }
+leger(){   # copie allégée d'un fond (1080p, 30 images/s) faite une fois par la puce vidéo : deux fois moins de travail à la lecture
+  local c="$HOME/.cache/ile/legers/$(basename "$1").mp4" w h r
+  [ "$c" -nt "$1" ] && { touch -a "$c"; echo "$c"; return; }
+  IFS=, read -r w h r < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate -of csv=p=0 "$1"); r=$(( ${r%/*} / ${r#*/} )) 2>/dev/null || return
+  [ "$h" -gt 1080 ] || [ "$r" -gt 31 ] || return
+  [ "$2" = creer ] || return
+  mkdir -p "${c%/*}"; exec 8>"${c%/*}/.verrou"; flock 8
+  [ "$h" -gt 1080 ] && h=1080; if [ "$r" -gt 31 ]; then r="fps=30,"; else r=; fi
+  nice -n 19 ffmpeg -v error -y -hwaccel vaapi -hwaccel_device /dev/dri/renderD128 -hwaccel_output_format vaapi -i "$1" -an -vf "${r}scale_vaapi=w=-2:h=$h:format=nv12:mode=hq" -c:v hevc_vaapi -qp 23 -g 120 -f mp4 "$c.tmp" </dev/null && mv "$c.tmp" "$c" || { rm -f "$c.tmp"; return; }
+  ls -tu "${c%/*}"/*.mp4 | tail -n +9 | while IFS= read -r x; do rm -f "$x"; done   # garde les 8 derniers utilisés
+  echo "$c"; }
+image_verrou(){   # même fond, figé, pour l'écran de verrouillage
+  local v=$HOME/.cache/ile/verrou.png f=lanczos; mkdir -p "${v%/*}"
+  # déjà calculé pour ce fond : ne rien refaire (sinon tous les cœurs sont pris pendant l'ouverture de session)
+  local m; m="$1 $(stat -c '%Y %s' "$1")"; [ -s "$v" ] && [ "$(cat "$E/verrou-fait" 2>/dev/null)" = "$m" ] && { connexion; return; }
+  rm -f "$E/verrou-fait"
+  case "${1,,}" in *.mp4|*.webm|*.mkv|*.mov|*.gif) f=neighbor;; esac
+  ffmpeg -v error -y -i "$1" -frames:v 1 -vf "scale=1920:1080:force_original_aspect_ratio=increase:flags=$f,crop=1920:1080" -f image2 -c:v png "$v.tmp" </dev/null && mv "$v.tmp" "$v"
+  # Fond animé : boucle légère (taille d'origine si c'est du pixel art, sinon 640 px et 12 s au plus)
+  local g=$HOME/.cache/ile/verrou.gif x="fps=12,scale=640:-2:flags=lanczos," t=(-t 12)
+  if [ $f = neighbor ]; then
+    [ "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$1" | head -1)" -le 480 ] 2>/dev/null && x= t=()
+    nice -n 19 ffmpeg -v error -y -threads 2 -filter_threads 2 -i "$1" "${t[@]}" -filter_complex "${x}split[a][b];[a]palettegen=reserve_transparent=0[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -loop 0 -f gif "$g.tmp" </dev/null && mv "$g.tmp" "$g" || rm -f "$g" "$g.tmp"
+  else rm -f "$g"; fi; [ -s "$v" ] && printf '%s\n' "$m" > "$E/verrou-fait"; connexion; }
+connexion(){   # copie le fond et la couleur pour l'écran de connexion, qui n'a pas accès au dossier personnel
+  local d=${ILE_CONNEXION:-/var/lib/ile-connexion} c f; [ -w "$d" ] || return 0
+  c=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("accent","#4fc3a1"))' "$E/reglages.json" 2>/dev/null || echo '#4fc3a1')
+  printf '[General]\naccent=%s\ndonnees=/var/lib/ile-connexion\n' "$c" > "$d/.conf" && mv -f "$d/.conf" "$d/theme.conf.user"
+  for f in png gif; do
+    if [ -s "$HOME/.cache/ile/verrou.$f" ]; then cmp -s "$HOME/.cache/ile/verrou.$f" "$d/fond.$f" || { install -m644 "$HOME/.cache/ile/verrou.$f" "$d/.fond" && mv -f "$d/.fond" "$d/fond.$f"; }
+    else rm -f "$d/fond.$f"; fi; done; }
+fond(){
+  [ -f "$1" ] || { echo "Fichier introuvable : $1" >&2; return 1; }
+  printf '%s\n' "$1" > "$E/fond"
+  ( image_verrou "$1" & ) >/dev/null 2>&1
+  arrete_fond
+  case "${1,,}" in
+    *.mp4|*.webm|*.mkv|*.mov|*.gif)
+      # Petite vidéo pixel art : format léger, 20 fois moins de mémoire. Sinon lecteur vidéo classique.
+      i="$HOME/.cache/ile/$(basename "$1").ilf"; mkdir -p "${i%/*}"
+      [ "$i" -nt "$1" ] || { python3 "$HOME/.local/share/ile/convertit-fond.py" "$1" "$i.tmp" 2>/dev/null && mv "$i.tmp" "$i" || rm -f "$i" "$i.tmp"; }
+      if [ -s "$i" ] && [ -x "$O/bin/ile-fond" ]; then setsid -f "$O/bin/ile-fond" "$i" >/dev/null 2>&1
+      else
+        # pas encore de copie allégée : on montre l'original, puis on passe à la copie sans coupure
+        local l; l=$(leger "$1")
+        [ -n "$l" ] || ( n=$(leger "$1" creer); [ -n "$n" ] && [ "$(cat "$E/fond")" = "$1" ] && { sleep 1
+          e=$(ps -o stat= -C mpvpaper | cut -c1); pkill -CONT -x mpvpaper; mpv_ipc loadfile "$n"; [ "$e" = T ] && { sleep 1; pkill -STOP -x mpvpaper; }; } ) >/dev/null 2>&1 &
+        MALLOC_ARENA_MAX=1 setsid -f "$O/bin/mpvpaper" -p -o "no-config vd-lavc-threads=1 profile=fast load-scripts=no osc=no ytdl=no no-audio loop-file=inf hwdec=auto-safe panscan=1.0 scale=nearest cache=no demuxer-max-bytes=2M demuxer-max-back-bytes=0 input-ipc-server=$SOCK" ALL "${l:-$1}" >/dev/null 2>&1; fi
+      pkill -x 'swww-daemon|awww-daemon' ;;
+    *) pgrep -x 'swww-daemon|awww-daemon' >/dev/null || { setsid -f swww-daemon >/dev/null 2>&1; sleep .5; }
+       swww img "$1" --transition-type grow --transition-duration 1 ;;
+  esac
+  [ -e "$XDG_RUNTIME_DIR/ile-fige" ] && setsid -f "$0" fond-pause oui >/dev/null 2>&1; return 0
+}
+case "$1" in
+  on)
+    qs list 2>/dev/null | grep -q 'Process ID' || { qs -d >/dev/null 2>&1; }
+    [ "$2" = sans-fond ] || { [ -s "$E/fond" ] && fond "$(cat "$E/fond")"; } ;;
+  off) qs kill >/dev/null 2>&1; arrete_fond ;;
+  verrou)   # anime | ile (hyprlock assorti, image fixe) : choix de l'écran de verrouillage
+    echo "$2" > "$E/verrou"; [ "$2" = anime ] && set -- verrou ile
+    h=$HOME/.config/hypr; [ -s "$h/hyprlock-$2.conf" ] && cp "$h/hyprlock-$2.conf" "$h/hyprlock.conf" || echo "ile verrou anime | ile" ;;
+  verrouille)   # écran animé, hyprlock en secours
+    R=$XDG_RUNTIME_DIR/ile-verrou
+    exec 9>"$R.lock"; flock -n 9 || exit 0; pidof hyprlock >/dev/null && exit 0
+    rm -f "$R-pret" "$R-ouvert"
+    if [ "$(cat "$E/verrou" 2>/dev/null || echo anime)" = anime ] && [ -x /usr/bin/quickshell ]; then
+      QS_DISABLE_CRASH_HANDLER=1 QT_QPA_PLATFORMTHEME= /usr/bin/quickshell -c verrou >/dev/null 2>&1 9>&- & v=$!
+      for i in $(seq 80); do [ -e "$R-pret" ] && break; kill -0 $v 2>/dev/null || break; sleep .1; done
+      [ -e "$R-pret" ] || kill -9 $v 2>/dev/null
+      wait $v 2>/dev/null
+      [ -e "$R-ouvert" ] && { rm -f "$R-pret" "$R-ouvert"; exit 0; }
+      hyprlock --no-fade-in 9>&-; rm -f "$R-pret"
+    else hyprlock 9>&-; fi ;;
+  veille)   # verrouille, attend que l'écran soit bien couvert, puis endort le PC
+    "$0" verrouille & sleep .3
+    for i in $(seq 100); do [ -e "$XDG_RUNTIME_DIR/ile-verrou-pret" ] || pidof hyprlock >/dev/null && break; sleep .1; done
+    sleep .4; systemctl suspend ;;
+  capot)   # fermeture du capot : verrouille puis endort, sauf si un écran externe est branché
+    [ "$(hyprctl monitors | grep -c '^Monitor')" -gt 1 ] || "$0" veille ;;
+  verrou-info)
+    printf '<span font_family="Symbols Nerd Font">\uf023</span>   %s   <span foreground="#8c9bab">%s %%</span>\n' "$(id -un)" "$(cat /sys/class/power_supply/BAT*/capacity | head -1)" ;;
+  couleur)   # '#rrggbb' (appelé par la barre) | off : applis et contours comme avant | on : suivent de nouveau la barre
+    p=$HOME/.local/share/ile/couleur.py
+    case "$2" in
+      off) touch "$E/couleur-off"; rm -f "$E/couleur"; python3 "$p" off ;;
+      on) rm -f "$E/couleur-off"; c=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("accent","#4fc3a1"))' "$E/reglages.json" 2>/dev/null || echo '#4fc3a1')
+          python3 "$p" "$c" && echo "$c" > "$E/couleur" ;;
+      *) [ -e "$E/couleur-off" ] || python3 "$p" "$2" ;;
+    esac; connexion ;;
+  connexion) connexion ;;
+  fond) fond "$(realpath -- "$2")" ;;
+  fond-restaure) [ -s "$E/fond" ] && fond "$(cat "$E/fond")" ;;
+  fond-pause)   # en pause, le lecteur est suspendu : il ne réveille plus du tout le processeur
+    g=$XDG_RUNTIME_DIR/ile-fige
+    if [ "$2" = oui ]; then : > "$g"; pkill -USR1 -x ile-fond; pgrep -x mpvpaper >/dev/null || exit 0
+      # laisse d'abord s'afficher la première image
+      for i in $(seq 12); do a=$(ps -o etimes= -C mpvpaper | sort -n | head -1); [ "${a:-9}" -ge 4 ] && break; sleep .5; done
+      [ -e "$g" ] && { mpv_ipc set_property pause oui; sleep .3; [ -e "$g" ] && pkill -STOP -x mpvpaper; }
+    else rm -f "$g"; pkill -CONT -x mpvpaper; pkill -USR2 -x ile-fond; mpv_ipc set_property pause non; fi ;;
+  lumiere)
+    d=$(echo /sys/class/backlight/*); n=${d##*/}; m=$(cat $d/max_brightness); v=$(cat $d/brightness)
+    case "$2" in +*|-*) v=$(( v + m*${2#+}/100 ));; *) v=$(( m*$2/100 ));; esac
+    (( v < m/50 )) && v=$((m/50)); (( v > m )) && v=$m
+    busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session SetBrightness ssu backlight "$n" "$v"
+    [ -z "$3" ] || qs ipc call ile lumiere "$(awk "BEGIN{print $v/$m}")" >/dev/null ;;
+  enregistre)   # zone|<écran> <fichier> ; s'arrête avec Ctrl+C
+    mkdir -p "$(dirname "$3")"; W=$(command -v wf-recorder || echo "$O/bin/wf-recorder")
+    if [ "$2" = zone ]; then sleep .4; g=$(slurp) || exit 1; c=(-g "$g"); else sleep .5; c=(-o "$2"); fi
+    echo ENREGISTRE >&2
+    if [ -e /usr/lib/dri/iHD_drv_video.so ]; then exec "$W" "${c[@]}" -c h264_vaapi -d /dev/dri/renderD128 -r 30 -f "$3"
+    else exec "$W" "${c[@]}" -r 30 -f "$3"; fi ;;
+  nuit) exec "$(command -v hyprsunset || echo "$O/bin/hyprsunset")" -t "$2" ;;
+  vignettes)
+    c=$HOME/.cache/ile; mkdir -p "$c"; shopt -s nullglob nocaseglob
+    vig(){ m="$c/$(basename "$1").jpg"; [ "$m" -nt "$1" ] || ffmpeg -v error -y -i "$1" -vf scale=320:-2:flags=area -frames:v 1 "$m" </dev/null; }
+    for f in "$HOME"/Pictures/Fonds-animes/*.{mp4,webm,mkv,mov,gif} "$HOME"/Pictures/Wallpaper/*.{png,jpg,jpeg,webp}; do
+      vig "$f" & (( ++k % 4 )) || wait; done; wait
+    for f in "$HOME"/Pictures/Fonds-animes/*.{mp4,webm,mkv,mov,gif}; do printf 'v\t%s\t%s\n' "$f" "$c/$(basename "$f").jpg"; done
+    for f in "$HOME"/Pictures/Wallpaper/*.{png,jpg,jpeg,webp}; do printf 'i\t%s\t%s\n' "$f" "$c/$(basename "$f").jpg"; done ;;
+  appel) qs ipc call ile basculer "${2:-musique}" ;;
+  journal) qs log ;;
+  *) sed -n 2p "$0" ;;
+esac

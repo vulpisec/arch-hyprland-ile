@@ -1,0 +1,8 @@
+[Unit]
+Description=Note que l'écran de connexion est atteint (sinon le menu de démarrage réapparaît)
+After=display-manager.service
+[Service]
+Type=exec
+ExecStart=/usr/local/lib/demarrage-verifie
+[Install]
+WantedBy=graphical.target

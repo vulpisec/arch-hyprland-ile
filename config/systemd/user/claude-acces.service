@@ -1,0 +1,11 @@
+[Unit]
+Description=Accès à distance de Claude, démarré seulement par le bouton « Donner l'accès » de la barre
+# Pas de section [Install] : ce service ne peut pas être activé au démarrage.
+PartOf=graphical-session.target
+[Service]
+Type=exec
+WorkingDirectory=%h
+ExecStart=%h/.local/bin/claude remote-control
+Restart=no
+KillSignal=SIGINT
+TimeoutStopSec=8

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Laisse la vidéo finir : attend que l'animation ne lise plus d'image depuis 0,3 s (7,5 s au plus), et note la cadence toutes les 0,1 s (Mo lus, 6,22 Mo par image).
+plymouth --ping 2>/dev/null || exit 0
+p=$(pidof -s plymouthd) || exit 0
+m=""; i=0; a=0; v=0
+while [ "$i" -lt 75 ] && [ "$v" -lt 3 ]; do
+  i=$((i+1)); r=0
+  while read -r k b; do case "$k" in rchar:) r=$b;; esac; done < "/proc/$p/io" || break
+  read -r u _ < /proc/uptime; m="$m $u:$((r/1000))"
+  if [ "$r" = "$a" ]; then v=$((v+1)); else v=0; fi
+  a=$r; sleep 0.1
+done
+echo "cadence vidéo, $((a/6220854)) images lues :$m"
